@@ -1,0 +1,6 @@
+{
+  "name": "runwright-plugins",
+  "private": true,
+  "keywords": ["pi-package"],
+  "pi": { "skills": ["./plugins/*/skills"] }
+}
