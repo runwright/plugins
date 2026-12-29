@@ -4,7 +4,7 @@
   "plugins": [
     {
       "name": "route-optimization",
-      "source": { "source": "local", "path": "./plugins/route-optimization" },
+      "source": { "source": "local", "path": "./plugins/optimization/route-optimization" },
       "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
       "category": "Productivity"
     }
