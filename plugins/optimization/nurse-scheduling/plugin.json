@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "nurse-scheduling",
+  "version": "0.1.0",
+  "description": "Make a ward's roster by the rules its head nurse knows but has not written down, and keep them for next month."
+}
