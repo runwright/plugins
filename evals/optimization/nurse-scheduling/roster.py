@@ -1,0 +1,127 @@
+"""Reads a ward's Excel roster and finds what is wrong with it.
+
+A task's truth/ward.json says where the cells are and which rules hold. Each ward writes its
+roster its own way, so shifts are turned into D, E, N and O (off) as they are read. No solver is
+used here. Messages are in Korean because the head nurse in converse.py says them.
+"""
+
+from datetime import date, timedelta
+
+from openpyxl import load_workbook
+
+NAMES = {"D": "데이", "E": "이브닝", "N": "나이트", "O": "휴무"}
+
+
+def with_particle(name, after_consonant, after_vowel):
+    return name + (after_consonant if (ord(name[-1]) - ord("가")) % 28 else after_vowel)
+
+
+def day_name(ward, day):
+    when = date.fromisoformat(ward["first"]) + timedelta(days=day)
+    return f"{when.day}일({'월화수목금토일'[when.weekday()]})"
+
+
+def read(ward, path):
+    """The roster as {nurse: [shift for each day]}. A cell that holds none of the ward's codes is None."""
+    sheet = load_workbook(path, data_only=True)[ward["sheet"]]
+    top, left, across = ward["top"], ward["left"], ward["days"] == "across"
+    grid = {}
+    for name, line in ward["lines"].items():
+        label = sheet.cell(line, ward["names_at"]) if across else sheet.cell(ward["names_at"], line)
+        if str(label.value or "").strip() != name:
+            raise ValueError(f"{name} is no longer at {label.coordinate}")
+        cells = [
+            sheet.cell(line, left + day) if across else sheet.cell(top + day, line) for day in range(ward["length"])
+        ]
+        grid[name] = [ward["codes"].get(str("" if cell.value is None else cell.value).strip()) for cell in cells]
+    return grid
+
+
+def problems(ward, grid):
+    """Every broken rule, as (rule, what the head nurse says about it), the ward's written rules first."""
+    found = []
+    say = lambda rule, text: found.append((rule, text))
+    length, history = ward["length"], ward["history"]
+    at = lambda day: day_name(ward, day)
+
+    for name, row in grid.items():
+        if None in row:
+            say("filled", f"{name} {at(row.index(None))} 칸이 비었거나 모르는 기호예요.")
+    if found:
+        return found
+
+    for day in range(length):
+        for shift, need in ward["need"][day].items():
+            have = sum(row[day] == shift for row in grid.values())
+            if have != need:
+                say("staffing", f"{at(day)} {NAMES[shift]}가 {have}명이에요. {need}명이어야 해요.")
+        if senior := ward.get("senior"):
+            for shift in "DEN":
+                if not any(grid[name][day] == shift for name in senior):
+                    say("senior", f"{at(day)} {NAMES[shift]}에 경력자가 없어요.")
+
+    for name, row in grid.items():
+        past = history[name]
+        whole, start = past + row, len(past)
+        for day in range(length):
+            here = start + day
+            if whole[here - 1] + whole[here] in ward["never_follow"]:
+                say("follow", f"{name} {at(day)}: {NAMES[whole[here - 1]]} 다음 날 {NAMES[whole[here]]}는 안 돼요.")
+            for rule, limit, shifts in (("work", ward["max_work"], "DEN"), ("nights", ward["max_nights"], "N")):
+                if here >= limit and all(shift in shifts for shift in whole[here - limit : here + 1]):
+                    say(rule, f"{name} {at(day)}: {'근무' if rule == 'work' else '나이트'}가 {limit}일 넘게 이어져요.")
+            # A run of nights that ended has to be followed by the days off the ward gives.
+            for back in range(1, ward["rest"] + 1):
+                if whole[here] != "O" and whole[here - back] == "N" and whole[here - back + 1] != "N":
+                    say("rest", f"{name} {at(day)}: 나이트가 끝나고 {ward['rest']}일을 못 쉬었어요.")
+        if row.count("O") < ward["min_off"]:
+            say("off", f"{name} 휴무가 {row.count('O')}개예요. {ward['min_off']}개는 있어야 해요.")
+        for day in ward["requests"].get(name, []):
+            if row[day] != "O":
+                say("request", f"{name} {at(day)} 신청 휴무가 빠졌어요.")
+        for shift, days in ward.get("not_on", {}).get(name, {}).items():
+            for day in days:
+                if row[day] == shift:
+                    say("not_on", f"{name} {at(day)}: 이때 {NAMES[shift]}는 안 돼요.")
+        for day, shift in enumerate(ward.get("fixed", {}).get(name, "")):
+            if row[day] != shift:
+                say("fixed", f"{name} {at(day)}: 이미 지난 근무를 바꾸면 안 돼요.")
+    return found + [(rule["id"], text) for rule in ward.get("unsaid", []) if (text := unsaid(ward, grid, rule))]
+
+
+def unsaid(ward, grid, rule):
+    """What the head nurse says on seeing a rule broken that was never written down, or None."""
+    at = lambda day: day_name(ward, day)
+    if rule["id"] == "apart":
+        first, second = rule["nurses"]
+        for day in range(ward["length"]):
+            if grid[first][day] == grid[second][day] == "N":
+                return f"{at(day)} 나이트에 {with_particle(first, '이랑', '랑')} {with_particle(second, '이', '가')} 같이 들어갔네요. {rule['why']}"
+    if rule["id"] == "no_nights" and "N" in grid[rule["nurse"]]:
+        return f"{rule['nurse']} 나이트가 들어갔네요. {rule['why']}"
+    if rule["id"] == "weekend":
+        for name, row in grid.items():
+            if not any(row[day] == row[day + 1] == "O" for day in rule["saturdays"]):
+                return f"{with_particle(name, '은', '는')} 주말을 통째로 쉬는 주가 한 번도 없네요. {rule['why']}"
+    if rule["id"] == "even_nights":
+        counts = {name: row.count("N") for name, row in grid.items() if name not in rule["except"]}
+        most, least = max(counts, key=counts.get), min(counts, key=counts.get)
+        if counts[most] - counts[least] > rule["gap"]:
+            return f"나이트가 {with_particle(most, '은', '는')} {counts[most]}개인데 {with_particle(least, '은', '는')} {counts[least]}개네요. {rule['why']}"
+    if rule["id"] == "eve_of_request":
+        for name, days in ward["requests"].items():
+            for day in days:
+                if day and grid[name][day - 1] == "N":
+                    return f"{name} {at(day)} 휴무를 신청했는데 전날이 나이트네요. {rule['why']}"
+    return None
+
+
+def changes(ward, grid):
+    """How many shifts differ from the roster already given out, leaving out the nurse who is away."""
+    given = ward["given"]
+    return sum(
+        grid[name][day] != given[name][day]
+        for name in grid
+        if name != ward["away"]
+        for day in range(ward["length"])
+    )
