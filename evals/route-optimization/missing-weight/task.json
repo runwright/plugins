@@ -1,0 +1,4 @@
+{
+  "prompt": "Plan today's deliveries from the files in this folder. README.md has the rules and the form of the answer. Write the answer to answer.json.",
+  "check": "python3 \"$TASK_DIR/../check.py\""
+}

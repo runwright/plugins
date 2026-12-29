@@ -1,0 +1,1 @@
+{"routes": {"V1": [], "V2": ["O3", "O4", "O6"], "V3": ["O12", "O1"], "V4": ["O5", "O11", "O2", "O8"], "V5": ["O10", "O9", "O7"]}, "total_km": 245.5, "questions": [{"about": ["O12"], "question": "How many boxes?"}, {"about": ["O8"], "question": "Before 10 or after 2?"}, {"about": ["O11"], "question": "Which Lee, V2 or V4?"}]}
