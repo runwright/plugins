@@ -3,14 +3,16 @@
 # ///
 """Has Codex make a roster for a head nurse who sees what is wrong only when shown a roster.
 
-    uv run converse.py <task> <new folder>
+    uv run converse.py <task> <new folder> [<skill folder>]
 
 Each reply comes from the task's rules and never from a model, so the same roster always gets the
 same reply. The head nurse names two things at a time, and answers a question only when it touches
-a rule that was left out of the file. The last line printed is the result as JSON.
+a rule that was left out of the file. A turn that only asks is not counted as a roster. The last
+line printed is the result as JSON, and the Codex sessions are deleted.
 """
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -22,8 +24,9 @@ import roster
 from check import follow_on, judge, months
 
 SEEN_AT_ONCE = 2
+QUESTION_TURNS = 2
 MODEL = ["-m", "gpt-6.3-astra", "--effort", "medium"]
-# The person's own settings, skills and plugins are left out. Their AGENTS.md is still read.
+# The person's own settings, skills and plugins are left out, with an empty HOME. Their AGENTS.md is still read.
 ALONE = [
     "--ignore-user-config", "--ignore-rules", "--skip-git-repo-check", "--web-search", "disabled",
     "--disable", "plugins", "--disable", "memories", "--enable", "skip_host_skill_discovery",
@@ -48,10 +51,21 @@ def reply(ward, folder, said):
     return "\n".join([*lines, "고쳐서 같은 파일에 다시 저장해 주세요."])
 
 
+def answer(ward, said):
+    """What the head nurse writes back to questions that came without a roster."""
+    known = [rule["why"] for rule in ward.get("unsaid", []) if re.search(rule["asked"], said)]
+    return "\n".join([*known, "그 밖에는 지금 떠오르는 게 없어요. 이대로 짜 주세요."])
+
+
 def codex(folder, prompt, thread, log, seconds):
     command = ["codex", "exec", *(["resume"] if thread else []), *ALONE, *MODEL, "--json"]
     command += [thread, prompt] if thread else [prompt]
-    done = subprocess.run(command, cwd=folder, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=seconds)
+    home = folder.parent / "home"
+    home.mkdir(exist_ok=True)
+    alone = {**os.environ, "HOME": str(home), "CODEX_HOME": os.environ.get("CODEX_HOME", str(Path.home() / ".codex"))}
+    done = subprocess.run(
+        command, cwd=folder, env=alone, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=seconds
+    )
     log.write(done.stdout + done.stderr)
     events = [json.loads(line) for line in done.stdout.splitlines() if line.startswith("{")]
     if done.returncode:
@@ -65,11 +79,27 @@ def codex(folder, prompt, thread, log, seconds):
     return thread or started[0], said[-1] if said else ""
 
 
+def unfilled(ward, book, before):
+    """Whether the roster was left as it was."""
+    try:
+        return roster.read(ward, book) == before
+    except (ValueError, KeyError, OSError):
+        return False
+
+
 def talk(ward, folder, message, log, month):
     """One month: a new conversation that ends when the head nurse has nothing left to say."""
-    thread, steps = None, []
-    for turn in range(1, ward["turns"] + 1):
+    thread, steps, questions, turn = None, [], 0, 0
+    book = folder / "work" / ward["file"]
+    while turn < ward["turns"]:
+        before = roster.read(ward, book)
         thread, said = codex(folder / "work", message, thread, log, 600)
+        if questions < QUESTION_TURNS and "?" in said and unfilled(ward, book, before):
+            questions += 1
+            steps.append({"month": month, "turn": 0, "asked": message, "said": said, "wrong": []})
+            message = answer(ward, said)
+            continue
+        turn += 1
         wrong = judge(ward, folder / "work")
         steps.append({"month": month, "turn": turn, "asked": message, "said": said, "wrong": [text for _, text in wrong]})
         shutil.copy(folder / "work" / ward["file"], folder / f"month{month}-turn{turn}.xlsx")
@@ -79,9 +109,11 @@ def talk(ward, folder, message, log, month):
     return thread, steps
 
 
-def main(task, folder):
+def main(task, folder, skill=None):
     task, folder = Path(task).resolve(), Path(folder).resolve()
     shutil.copytree(task / "repo", folder / "work")
+    if skill:
+        shutil.copytree(skill, folder / "work" / ".agents" / "skills" / Path(skill).resolve().name)
     message = json.loads((task / "task.json").read_text(encoding="utf-8"))["prompt"]
     first, *later = months(task)
     began = time.time()
@@ -97,10 +129,14 @@ def main(task, folder):
     result = {
         "task": task.name,
         "pass": not any(step["wrong"] for step in ends),
-        "wrong_by_turn": [[len(step["wrong"]) for step in steps if step["month"] == end["month"]] for end in ends],
+        "questions": [sum(s["said"].count("?") for s in steps if s["month"] == end["month"] and not s["turn"]) for end in ends],
+        "wrong_by_turn": [
+            [len(step["wrong"]) for step in steps if step["month"] == end["month"] and step["turn"]] for end in ends
+        ],
         "seconds": round(time.time() - began),
-        "threads": threads,
     }
+    for thread in threads:
+        subprocess.run(["codex", "delete", "--force", thread], capture_output=True, check=False)
     print(json.dumps(result, ensure_ascii=False))
 
 

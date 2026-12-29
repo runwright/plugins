@@ -54,7 +54,7 @@ def problems(ward, grid):
         for shift, need in ward["need"][day].items():
             have = sum(row[day] == shift for row in grid.values())
             if have != need:
-                say("staffing", f"{at(day)} {NAMES[shift]}가 {have}명이에요. {need}명이어야 해요.")
+                say("staffing", f"{at(day)} {with_particle(NAMES[shift], '이', '가')} {have}명이에요. {need}명이어야 해요.")
         if senior := ward.get("senior"):
             for shift in "DEN":
                 if not any(grid[name][day] == shift for name in senior):
@@ -133,6 +133,21 @@ def unsaid(ward, grid, rule):
         for name, row in grid.items():
             if "OOO" not in "".join(row):
                 return f"{with_particle(name, '은', '는')} 사흘 이어서 쉬는 때가 없네요. {rule['why']}"
+    if rule["id"] == "weekday_off":
+        for day in rule["days"]:
+            if grid[rule["nurse"]][day] in rule["shifts"]:
+                return f"{rule['nurse']} {at(day)}에 {with_particle(NAMES[grid[rule['nurse']][day]], '이', '가')} 들어갔네요. {rule['why']}"
+    if rule["id"] == "seniors_on":
+        for day in rule["days"]:
+            have = sum(grid[name][day] == rule["shift"] for name in rule["nurses"])
+            if have < rule["least"]:
+                return f"{at(day)} {NAMES[rule['shift']]}에 경력자가 {have}명이네요. {rule['why']}"
+    if rule["id"] == "lone_night":
+        for name, row in grid.items():
+            whole = ward["history"][name][-1:] + row
+            for day in range(1, ward["length"]):
+                if whole[day] == "N" and whole[day - 1] != "N" and whole[day + 1] != "N":
+                    return f"{name} {at(day - 1)}: 나이트가 하나만 있네요. {rule['why']}"
     if rule["id"] == "few_nights" and grid[rule["nurse"]].count("N") > rule["most"]:
         return f"{rule['nurse']} 나이트가 {grid[rule['nurse']].count('N')}개네요. {rule['why']}"
     if rule["id"] == "eve_of_request":

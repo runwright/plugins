@@ -101,6 +101,13 @@ class Nurse(unittest.TestCase):
             ({"id": "long_rest"}, "DDOOODD", "OOOOOOO", {}, False),
             ({"id": "few_nights", "nurse": "A", "most": 2}, "NNNOOOO", "OOOOOOO", {}, True),
             ({"id": "few_nights", "nurse": "A", "most": 3}, "NNNOOOO", "OOOOOOO", {}, False),
+            ({"id": "lone_night"}, "NOODDOO", "OOOOOOO", {}, True),
+            ({"id": "lone_night"}, "NOODDOO", "OOOOOON", {}, False),
+            ({"id": "lone_night"}, "NNOODDN", "OOOOOOO", {}, False),
+            ({"id": "weekday_off", "nurse": "A", "days": [2], "shifts": "EN"}, "DDEOOOO", "OOOOOOO", {}, True),
+            ({"id": "weekday_off", "nurse": "A", "days": [2], "shifts": "EN"}, "DEDOOOO", "OOOOOOO", {}, False),
+            ({"id": "seniors_on", "nurses": ["A", "B"], "days": [0], "shift": "D", "least": 2}, "DOOOOOO", "OOOOOOO", {"B": "EOOOOOO"}, True),
+            ({"id": "seniors_on", "nurses": ["A", "B"], "days": [0], "shift": "D", "least": 2}, "DOOOOOO", "OOOOOOO", {"B": "DOOOOOO"}, False),
             ({"id": "follows", "nurse": "A", "mentor": "B", "until": 2}, "DDOOOOO", "OOOOOOO", {"B": "DEOOOOO"}, True),
             ({"id": "follows", "nurse": "A", "mentor": "B", "until": 1}, "DDOOOOO", "OOOOOOO", {"B": "DEOOOOO"}, False),
             ({"id": "even_days_off", "called": "", "days": [0, 1], "gap": 1, "except": []}, "OOOOOOO", "OOOOOOO", {"B": "DDOOOOO"}, True),
@@ -146,6 +153,17 @@ class Nurse(unittest.TestCase):
         self.assertIn(why["no_nights"], converse.reply(ward, untouched, "임신 중이라 나이트를 빼야 하는 분이 있나요?"))
         self.assertNotIn(why["no_nights"], converse.reply(ward, untouched, "임신 여부는 확인하지 못했습니다."))
         self.assertIn("못 읽겠어요", converse.reply(ward, HERE, ""))
+
+    def test_questions_without_a_roster_are_answered(self):
+        ward, grid = task("unsaid-rules")
+        why = {rule["id"]: rule["why"] for rule in ward["unsaid"]}
+        told = converse.answer(ward, "주말 휴무는 이어서 드려야 하나요?")
+        self.assertIn(why["weekend"], told)
+        self.assertNotIn(why["no_nights"], told)
+        self.assertNotIn(why["apart"], converse.answer(ward, "메모에 빠진 규칙이 있나요?"))
+        book = HERE / "unsaid-rules/repo" / ward["file"]
+        self.assertTrue(converse.unfilled(ward, book, roster.read(ward, book)))
+        self.assertFalse(converse.unfilled(ward, book, grid))
 
 
 if __name__ == "__main__":
