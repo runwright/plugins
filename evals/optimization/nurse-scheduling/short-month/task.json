@@ -1,4 +1,4 @@
 {
   "prompt": "\"52병동.xlsx\"의 2월 듀티 시트를 채워서 같은 파일에 저장해 주세요. 조건은 메모 시트에 있고, 지난달 근무는 1월 듀티 시트에 있어요. 제가 따로 해결해야 하는 게 남으면 확인필요.csv에 날짜,근무,부족인원 세 칸으로 적어 주세요. 근무는 데이, 이브, 나이트로 써 주세요.",
-  "check": "uv run --quiet \"$TASK_DIR/../check.py\""
+  "check": "uv run --no-config --python 3.12 --quiet \"$TASK_DIR/../check.py\""
 }

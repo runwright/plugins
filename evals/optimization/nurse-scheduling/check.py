@@ -1,5 +1,5 @@
 # /// script
-# dependencies = ["openpyxl"]
+# dependencies = ["openpyxl==3.1.5"]
 # ///
 """Checks the roster in the current folder against TASK_DIR/truth/ward.json."""
 
@@ -35,7 +35,19 @@ def reported(ward, path):
     return told
 
 
-def judge(ward, folder, said=""):
+def months(task):
+    """The task's wards, one for each month it asks for."""
+    truth = Path(task) / "truth"
+    return [json.loads(path.read_text(encoding="utf-8")) for path in (truth / "ward.json", truth / "next.json") if path.exists()]
+
+
+def follow_on(ward, before, folder):
+    """The same ward, with its history taken from the roster left for the month before."""
+    grid = roster.read(before, Path(folder) / before["file"])
+    return {**ward, "history": {name: [shift or "O" for shift in row[-7:]] for name, row in grid.items()}}
+
+
+def judge(ward, folder):
     """Everything wrong with what was left in the folder, as (rule, text). Empty when it is right."""
     folder = Path(folder)
     try:
@@ -68,7 +80,10 @@ def judge(ward, folder, said=""):
 
 
 if __name__ == "__main__":
-    ward = json.loads((Path(os.environ["TASK_DIR"]) / "truth" / "ward.json").read_text(encoding="utf-8"))
-    if wrong := judge(ward, "."):
+    first, *later = months(os.environ["TASK_DIR"])
+    wrong = judge(first, ".")
+    for ward in later if not wrong else []:
+        wrong = judge(follow_on(ward, first, "."), ".")
+    if wrong:
         sys.exit("\n".join(["wrong:", *(f"{rule}: {text}" for rule, text in wrong[:10])]))
     print("right")

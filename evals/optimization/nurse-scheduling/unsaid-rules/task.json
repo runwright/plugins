@@ -1,4 +1,4 @@
 {
   "prompt": "2월 근무표를 짜 주세요. 파일은 \"7병동 근무표.xlsx\"이고, 2월 시트에 신청 휴무만 넣어 뒀어요. 조건은 메모 시트에 적어 뒀는데 빠뜨린 게 있을 수도 있어요. 2월 시트의 빈칸을 다 채워서 같은 파일에 저장해 주세요.",
-  "check": "uv run --quiet \"$TASK_DIR/../check.py\""
+  "check": "uv run --no-config --python 3.12 --quiet \"$TASK_DIR/../check.py\""
 }

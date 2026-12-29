@@ -1,5 +1,5 @@
 # /// script
-# dependencies = ["openpyxl"]
+# dependencies = ["openpyxl==3.1.5"]
 # ///
 """Run with `uv run test_nurse.py`."""
 
@@ -20,6 +20,11 @@ HERE = Path(__file__).parent
 def task(name):
     ward = json.loads((HERE / name / "truth" / "ward.json").read_text(encoding="utf-8"))
     return ward, roster.read(ward, HERE / name / "solution" / ward["file"])
+
+
+def broken_by(rule, row, history="OOOOOOO", others=None):
+    ward = {**tiny(), "history": {"A": [*history], **{name: ["O"] * 7 for name in others or {}}}}
+    return roster.unsaid(ward, {"A": [*row], **{name: [*line] for name, line in (others or {}).items()}}, {"why": "", **rule})
 
 
 def tiny(**rules):
@@ -81,6 +86,35 @@ class Nurse(unittest.TestCase):
                 broken[nurse][day] = shift
             with self.subTest(name):
                 self.assertIn(rules[name]["why"], roster.unsaid(ward, broken, rules[name]))
+
+    def test_rules_of_the_other_wards(self):
+        no_nod, lone = {"id": "sequence", "never": "NOD"}, {"id": "lone_day"}
+        for rule, row, history, others, is_broken in (
+            (no_nod, "NODOOOO", "OOOOOOO", {}, True),
+            (no_nod, "NOODOOO", "OOOOOOO", {}, False),
+            (no_nod, "ODOOOOO", "OOOOOON", {}, True),
+            (lone, "ODOOOOO", "OOOOOOO", {}, True),
+            (lone, "DOOOOOO", "OOOOOOO", {}, True),
+            (lone, "DOOOOOO", "OOOOOOD", {}, False),
+            (lone, "ODDOOOD", "OOOOOOO", {}, False),
+            ({"id": "long_rest"}, "OODOODD", "OOOOOOO", {}, True),
+            ({"id": "long_rest"}, "DDOOODD", "OOOOOOO", {}, False),
+            ({"id": "few_nights", "nurse": "A", "most": 2}, "NNNOOOO", "OOOOOOO", {}, True),
+            ({"id": "few_nights", "nurse": "A", "most": 3}, "NNNOOOO", "OOOOOOO", {}, False),
+            ({"id": "follows", "nurse": "A", "mentor": "B", "until": 2}, "DDOOOOO", "OOOOOOO", {"B": "DEOOOOO"}, True),
+            ({"id": "follows", "nurse": "A", "mentor": "B", "until": 1}, "DDOOOOO", "OOOOOOO", {"B": "DEOOOOO"}, False),
+            ({"id": "even_days_off", "called": "", "days": [0, 1], "gap": 1, "except": []}, "OOOOOOO", "OOOOOOO", {"B": "DDOOOOO"}, True),
+            ({"id": "even_days_off", "called": "", "days": [0, 1], "gap": 1, "except": []}, "OOOOOOO", "OOOOOOO", {"B": "DOOOOOO"}, False),
+        ):
+            with self.subTest(rule=rule["id"], row=row, history=history):
+                self.assertEqual(broken_by(rule, row, history, others) is not None, is_broken)
+
+    def test_the_next_month_goes_on_from_the_roster_that_was_left(self):
+        first, after = check.months(HERE / "next-month")
+        folder = HERE / "next-month/solution"
+        ward = check.follow_on(after, first, folder)
+        self.assertEqual(ward["history"], {name: row[-7:] for name, row in roster.read(first, folder / first["file"]).items()})
+        self.assertEqual(check.judge(ward, folder), [])
 
     def test_changes(self):
         ward, grid = task("sick-call")

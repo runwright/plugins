@@ -93,9 +93,10 @@ def unsaid(ward, grid, rule):
     """What the head nurse says on seeing a rule broken that was never written down, or None."""
     at = lambda day: day_name(ward, day)
     if rule["id"] == "apart":
-        first, second = rule["nurses"]
         for day in range(ward["length"]):
-            if grid[first][day] == grid[second][day] == "N":
+            together = [name for name in rule["nurses"] if grid[name][day] == "N"]
+            if len(together) > 1:
+                first, second = together[:2]
                 return f"{at(day)} 나이트에 {with_particle(first, '이랑', '랑')} {with_particle(second, '이', '가')} 같이 들어갔네요. {rule['why']}"
     if rule["id"] == "no_nights" and "N" in grid[rule["nurse"]]:
         return f"{rule['nurse']} 나이트가 들어갔네요. {rule['why']}"
@@ -104,16 +105,49 @@ def unsaid(ward, grid, rule):
             if not any(row[day] == row[day + 1] == "O" for day in rule["saturdays"]):
                 return f"{with_particle(name, '은', '는')} 주말을 통째로 쉬는 주가 한 번도 없네요. {rule['why']}"
     if rule["id"] == "even_nights":
-        counts = {name: row.count("N") for name, row in grid.items() if name not in rule["except"]}
-        most, least = max(counts, key=counts.get), min(counts, key=counts.get)
-        if counts[most] - counts[least] > rule["gap"]:
-            return f"나이트가 {with_particle(most, '은', '는')} {counts[most]}개인데 {with_particle(least, '은', '는')} {counts[least]}개네요. {rule['why']}"
+        if far := spread(ward, grid, rule, lambda row: row.count("N")):
+            (most, more), (least, fewer) = far
+            return f"나이트가 {with_particle(most, '은', '는')} {more}개인데 {with_particle(least, '은', '는')} {fewer}개네요. {rule['why']}"
+    if rule["id"] == "even_days_off":
+        if far := spread(ward, grid, rule, lambda row: sum(row[day] == "O" for day in rule["days"])):
+            (most, more), (least, fewer) = far
+            return f"{rule['called']}에 {with_particle(most, '은', '는')} {more}일 쉬는데 {with_particle(least, '은', '는')} {fewer}일 쉬네요. {rule['why']}"
+    if rule["id"] == "sequence":
+        for name, row in grid.items():
+            whole = "".join(ward["history"][name] + row)
+            start = len(whole) - len(row)
+            for day in range(ward["length"]):
+                if whole[: start + day + 1].endswith(rule["never"]):
+                    return f"{name} {at(day)}: {'-'.join(NAMES[shift] for shift in rule['never'])}로 이어지네요. {rule['why']}"
+    if rule["id"] == "lone_day":
+        for name, row in grid.items():
+            whole = ward["history"][name][-2:] + row
+            for day in range(ward["length"]):
+                if whole[day] == whole[day + 2] == "O" and whole[day + 1] != "O" and day:
+                    return f"{name} {at(day - 1)}: 쉬는 날 사이에 하루만 일하네요. {rule['why']}"
+    if rule["id"] == "follows":
+        for day in range(rule["until"]):
+            if grid[rule["nurse"]][day] != grid[rule["mentor"]][day]:
+                return f"{at(day)} {rule['nurse']} 근무가 {rule['mentor']}하고 다르네요. {rule['why']}"
+    if rule["id"] == "long_rest":
+        for name, row in grid.items():
+            if "OOO" not in "".join(row):
+                return f"{with_particle(name, '은', '는')} 사흘 이어서 쉬는 때가 없네요. {rule['why']}"
+    if rule["id"] == "few_nights" and grid[rule["nurse"]].count("N") > rule["most"]:
+        return f"{rule['nurse']} 나이트가 {grid[rule['nurse']].count('N')}개네요. {rule['why']}"
     if rule["id"] == "eve_of_request":
         for name, days in ward["requests"].items():
             for day in days:
                 if day and grid[name][day - 1] == "N":
                     return f"{name} {at(day)} 휴무를 신청했는데 전날이 나이트네요. {rule['why']}"
     return None
+
+
+def spread(ward, grid, rule, count):
+    """The nurses with the most and the fewest, as (name, number) pairs, or None when they are close enough."""
+    counts = {name: count(row) for name, row in grid.items() if name not in rule["except"]}
+    most, least = max(counts, key=counts.get), min(counts, key=counts.get)
+    return ((most, counts[most]), (least, counts[least])) if counts[most] - counts[least] > rule["gap"] else None
 
 
 def changes(ward, grid):

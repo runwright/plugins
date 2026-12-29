@@ -1,5 +1,5 @@
 # /// script
-# dependencies = ["openpyxl"]
+# dependencies = ["openpyxl==3.1.5"]
 # ///
 """Has Codex make a roster for a head nurse who sees what is wrong only when shown a roster.
 
@@ -19,7 +19,7 @@ import time
 from pathlib import Path
 
 import roster
-from check import judge
+from check import follow_on, judge, months
 
 SEEN_AT_ONCE = 2
 MODEL = ["-m", "gpt-6.3-astra", "--effort", "medium"]
@@ -65,30 +65,41 @@ def codex(folder, prompt, thread, log, seconds):
     return thread or started[0], said[-1] if said else ""
 
 
+def talk(ward, folder, message, log, month):
+    """One month: a new conversation that ends when the head nurse has nothing left to say."""
+    thread, steps = None, []
+    for turn in range(1, ward["turns"] + 1):
+        thread, said = codex(folder / "work", message, thread, log, 600)
+        wrong = judge(ward, folder / "work")
+        steps.append({"month": month, "turn": turn, "asked": message, "said": said, "wrong": [text for _, text in wrong]})
+        shutil.copy(folder / "work" / ward["file"], folder / f"month{month}-turn{turn}.xlsx")
+        message = reply(ward, folder / "work", said)
+        if message is None:
+            break
+    return thread, steps
+
+
 def main(task, folder):
     task, folder = Path(task).resolve(), Path(folder).resolve()
-    ward = json.loads((task / "truth" / "ward.json").read_text(encoding="utf-8"))
     shutil.copytree(task / "repo", folder / "work")
     message = json.loads((task / "task.json").read_text(encoding="utf-8"))["prompt"]
-    thread, talk, began = None, [], time.time()
+    first, *later = months(task)
+    began = time.time()
     with open(folder / "log.jsonl", "w", encoding="utf-8") as log:
-        for turn in range(1, ward["turns"] + 1):
-            thread, said = codex(folder / "work", message, thread, log, 600)
-            wrong = judge(ward, folder / "work", said)
-            talk.append({"turn": turn, "asked": message, "said": said, "wrong": [rule for rule, _ in wrong]})
-            shutil.copy(folder / "work" / ward["file"], folder / f"turn{turn}.xlsx")
-            message = reply(ward, folder / "work", said)
-            if message is None:
-                break
-    (folder / "talk.json").write_text(json.dumps(talk, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        thread, steps = talk(first, folder, message, log, 1)
+        threads = [thread]
+        for ward in later:
+            # Nothing of the first conversation is left but the files in the folder.
+            thread, more = talk(follow_on(ward, first, folder / "work"), folder, ward["prompt"], log, 2)
+            threads, steps = [*threads, thread], steps + more
+    (folder / "talk.json").write_text(json.dumps(steps, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    ends = [step for step, after in zip(steps, [*steps[1:], None]) if not after or after["month"] != step["month"]]
     result = {
         "task": task.name,
-        "pass": not wrong,
-        "turns": len(talk),
-        "wrong_by_turn": [len(step["wrong"]) for step in talk],
-        "why": [text for _, text in wrong[:3]],
+        "pass": not any(step["wrong"] for step in ends),
+        "wrong_by_turn": [[len(step["wrong"]) for step in steps if step["month"] == end["month"]] for end in ends],
         "seconds": round(time.time() - began),
-        "thread": thread,
+        "threads": threads,
     }
     print(json.dumps(result, ensure_ascii=False))
 
