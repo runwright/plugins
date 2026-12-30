@@ -12,7 +12,6 @@ line printed is the result as JSON, and the Codex sessions are deleted.
 """
 
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -20,18 +19,14 @@ import sys
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).parents[1]))
+
 import roster
+from alone import codex
 from check import follow_on, judge, months
 
 SEEN_AT_ONCE = 2
 QUESTION_TURNS = 2
-MODEL = ["-m", "gpt-6.3-astra", "--effort", "medium"]
-# The person's own settings, skills and plugins are left out, with an empty HOME. Their AGENTS.md is still read.
-ALONE = [
-    "--ignore-user-config", "--ignore-rules", "--skip-git-repo-check", "--web-search", "disabled",
-    "--disable", "plugins", "--disable", "memories", "--enable", "skip_host_skill_discovery",
-    "-c", 'sandbox_mode="workspace-write"', "-c", "sandbox_workspace_write.network_access=true",
-]  # fmt: skip
 
 
 def reply(ward, folder, said):
@@ -55,28 +50,6 @@ def answer(ward, said):
     """What the head nurse writes back to questions that came without a roster."""
     known = [rule["why"] for rule in ward.get("facts", []) + ward.get("unsaid", []) if re.search(rule["asked"], said)]
     return "\n".join([*known, "그 밖에는 지금 떠오르는 게 없어요. 이대로 짜 주세요."])
-
-
-def codex(folder, prompt, thread, log, seconds):
-    command = ["codex", "exec", *(["resume"] if thread else []), *ALONE, *MODEL, "--json"]
-    command += [thread, prompt] if thread else [prompt]
-    home = folder.parent / "home"
-    home.mkdir(exist_ok=True)
-    alone = {**os.environ, "HOME": str(home), "CODEX_HOME": os.environ.get("CODEX_HOME", str(Path.home() / ".codex"))}
-    done = subprocess.run(
-        command, cwd=folder, env=alone, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=seconds
-    )
-    log.write(done.stdout + done.stderr)
-    events = [json.loads(line) for line in done.stdout.splitlines() if line.startswith("{")]
-    if done.returncode:
-        raise RuntimeError(f"codex ended with {done.returncode}: {done.stderr[-300:]}")
-    started = [event["thread_id"] for event in events if event["type"] == "thread.started"]
-    said = [
-        event["item"]["text"]
-        for event in events
-        if event["type"] == "item.completed" and event["item"]["type"] == "agent_message"
-    ]
-    return thread or started[0], said[-1] if said else ""
 
 
 def unfilled(ward, book, before):
