@@ -1,0 +1,4 @@
+{
+  "prompt": "73병동 2월 근무표 짜 줘. 신청한 건 노란색으로 넣어 놨어. 같은 파일에 저장해 줘. 3월은 다음 달에 부탁할게.",
+  "check": "uv run --no-config --python 3.12 --quiet \"$TASK_DIR/../check.py\""
+}

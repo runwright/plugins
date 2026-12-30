@@ -53,7 +53,7 @@ def reply(ward, folder, said):
 
 def answer(ward, said):
     """What the head nurse writes back to questions that came without a roster."""
-    known = [rule["why"] for rule in ward.get("unsaid", []) if re.search(rule["asked"], said)]
+    known = [rule["why"] for rule in ward.get("facts", []) + ward.get("unsaid", []) if re.search(rule["asked"], said)]
     return "\n".join([*known, "그 밖에는 지금 떠오르는 게 없어요. 이대로 짜 주세요."])
 
 

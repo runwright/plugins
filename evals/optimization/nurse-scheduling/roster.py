@@ -56,7 +56,7 @@ def problems(ward, grid):
             if have != need:
                 say("staffing", f"{at(day)} {with_particle(NAMES[shift], '이', '가')} {have}명이에요. {need}명이어야 해요.")
         if senior := ward.get("senior"):
-            for shift in "DEN":
+            for shift in ward["need"][day]:
                 if not any(grid[name][day] == shift for name in senior):
                     say("senior", f"{at(day)} {NAMES[shift]}에 경력자가 없어요.")
 
@@ -74,8 +74,10 @@ def problems(ward, grid):
             for back in range(1, ward["rest"] + 1):
                 if whole[here] != "O" and whole[here - back] == "N" and whole[here - back + 1] != "N":
                     say("rest", f"{name} {at(day)}: 나이트가 끝나고 {ward['rest']}일을 못 쉬었어요.")
-        if row.count("O") < ward["min_off"]:
-            say("off", f"{name} 휴무가 {row.count('O')}개예요. {ward['min_off']}개는 있어야 해요.")
+        # Leave and training are read as days off, so whoever has some needs that many more.
+        leave = ward.get("leave", {}).get(name, 0)
+        if row.count("O") - leave < ward["min_off"]:
+            say("off", f"{name} 휴무가 {row.count('O') - leave}개예요. {ward['min_off']}개는 있어야 해요.")
         for day in ward["requests"].get(name, []):
             if row[day] != "O":
                 say("request", f"{name} {at(day)} 신청 휴무가 빠졌어요.")
