@@ -14,24 +14,34 @@ write down what you learn where the next conversation will find it.
 Read every sheet of the file: the rules, the last roster, the requests, the notes beside names.
 Rules noted in earlier months count as much as the first ones.
 
+Then work out what the finished months show, with code: how many nurses each shift has on weekdays
+and on days off, the longest runs, the days off after nights, what each person never works. Look at
+every order of two shifts on consecutive days. One that never occurs in the finished months is
+most likely a rule nobody wrote down: keep to it.
+
 ## 2. Ask once, before the first roster of a month
 
-If the file does not say, ask. End your turn with at most six short questions, without filling in
-the roster. Write the questions out in full in that last message, even if you sent them while
-working: it may be the only one the head nurse reads. Use the names and numbers in the file, so that each question can be
-answered in a few words. Choose the ones this ward leaves open, for example:
+Do not ask at all, not even whether anything is new, when
+
+- the file holds what the head nurse answered or remarked in an earlier month, such as a sheet you
+  added then: go by it, make the roster, and say that you did
+- the request is to change a roster already given out: keep to its rules and change little
+- you were told to go ahead without questions
+
+Say in two or three lines what you read from the finished months and will go by, so that the head
+nurse can correct it. Do not turn those into questions.
+
+Otherwise ask what neither the rules nor the finished months say. End your turn with at most six
+short questions, without filling in the roster. Write the questions out in full in that last
+message, even if you sent them while working: it may be the only one the head nurse reads. Ask one
+thing in each question, and use the names in the file, so that it can be answered in a few words.
+Choose the ones this ward leaves open, for example:
 
 - who must not work some shift, or only so many of them, and until when
 - who must not be on the same shift, and who must be, such as a new nurse and the one teaching them
 - which orders of shifts and days off the ward avoids, though no rule forbids them
 - what has to come out even between people: nights, weekends, public holidays
 - how days off should fall: how many in a row, whole weekends, the day before a requested day off
-
-Do not ask what the file answers. Do not ask at all when
-
-- the file has the answers from an earlier month: use them, and say that you did
-- the request is to change a roster already given out: keep to its rules and change little
-- you were told to go ahead without questions
 
 If an answer is "nothing comes to mind", go ahead. Mention in your reply what you assumed.
 
@@ -40,6 +50,9 @@ If an answer is "nothing comes to mind", go ahead. Mention in your reply what yo
 A remark about one nurse or one day is usually a rule that the rest of the roster breaks too. Look
 for every other place that breaks it and fix them all. When it could be about that one person only,
 do what was asked and say how many others it would touch.
+
+After any change to a roster the head nurse has seen, list every shift that changed: who, which day,
+from what to what.
 
 ## 4. Write the rule down
 
