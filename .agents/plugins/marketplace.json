@@ -1,6 +1,6 @@
 {
-  "name": "runwright",
-  "interface": { "displayName": "Runwright" },
+  "name": "falias",
+  "interface": { "displayName": "Falias" },
   "plugins": [
     {
       "name": "vehicle-routing",

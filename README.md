@@ -1,8 +1,7 @@
-# Runwright plugins
+# Falias plugins
 
 Skills that teach a coding agent to plan work the way the person in charge of it does. They run in
-[pi](https://github.com/earendil-works/pi), Codex and Runwright, a desktop app for pi that is not public
-yet.
+[pi](https://github.com/earendil-works/pi), Codex and Falias, a desktop app for pi that is not public.
 
 | Plugin | What it does |
 | --- | --- |
@@ -24,20 +23,20 @@ The skills hold no rules of any one hospital or firm.
 
 ## Install
 
-In Runwright, open Settings → Plugins and install the plugins you want.
+In Falias, open Settings → Plugins and install the plugins you want.
 
 In Codex:
 
 ```sh
-codex plugin marketplace add runwright/plugins
-codex plugin add vehicle-routing@runwright
-codex plugin add nurse-scheduling@runwright
+codex plugin marketplace add falias-ai/plugins
+codex plugin add vehicle-routing@falias
+codex plugin add nurse-scheduling@falias
 ```
 
 In pi, this installs both:
 
 ```sh
-pi install https://github.com/runwright/plugins
+pi install https://github.com/falias-ai/plugins
 ```
 
 Then ask in your own words, in a folder that has your files:
@@ -108,7 +107,7 @@ A plugin is a folder `plugins/<field>/<name>/` with three things:
 
 - `skills/<name>/SKILL.md`, the skill itself
 - `plugin.json`, its name, version and description
-- `runwright.json`, the title, the description and an example request that Runwright shows, in each
+- `falias.json`, the title, the description and an example request that Falias shows, in each
   language
 
 List it in `.agents/plugins/marketplace.json` as well, so that Codex finds it.
