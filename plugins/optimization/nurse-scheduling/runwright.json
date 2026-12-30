@@ -1,0 +1,14 @@
+{
+  "title": {
+    "en": "Nurse rosters",
+    "ko": "간호사 근무표"
+  },
+  "about": {
+    "en": "Makes a ward's roster by the rules its head nurse goes by, and keeps them for next month.",
+    "ko": "병동의 규칙을 묻고 기억해서 근무표를 만듭니다."
+  },
+  "example": {
+    "en": "Make next month's roster from the Excel file in this project. The requests are marked in yellow.",
+    "ko": "이 프로젝트에 있는 엑셀 파일로 다음 달 근무표를 짜 줘. 신청한 근무는 노란색으로 표시해 놨어."
+  }
+}
