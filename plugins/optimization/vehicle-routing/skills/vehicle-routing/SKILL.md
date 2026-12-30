@@ -19,6 +19,18 @@ what form the answer takes, keep to that form exactly.
   whether a time window limits the start of a stop or its end.
 - Look for blank and impossible values with code, not by eye.
 
+If there are plans of earlier days, work out with code what they show and no file says:
+
+- which vehicle a customer always gets, and what only one vehicle ever takes
+- what always comes first or last on a route
+- which customers were out on the same day several times and never shared a vehicle
+- which vehicles stand still, and whether loads and returns stay well below the limits
+
+One that held on every day it could have been broken, at least three times, is most likely a rule
+nobody wrote down: keep to it. Fewer times than that is something to ask about. That a vehicle
+stood still is not a rule, for the orders may not have needed it: ask, and use it if nobody objects.
+When a rule that nobody confirmed makes the plan longer, say which one and by how much.
+
 ## 2. Ask for what the plan depends on and nobody said
 
 Never fill in a missing weight, time or capacity with a guess, and never settle a contradiction
@@ -28,6 +40,27 @@ said in passing, is followed and not asked about.
 
 One open order need not hold up the rest. Unless a missing value touches the whole plan, plan the
 others, leave that order out, and say so.
+
+The files are never all of the rules. The dispatcher notices the others only when a plan breaks
+them. So before the first plan for a fleet, end your turn with at most six short questions and
+without a plan. Say in two or three lines what the earlier plans show and you will go by, so that
+it can be corrected. Write the questions out in full in that last message, even if you sent them
+while working: it may be the only one the dispatcher reads. Ask, with the names in the files, for what no file can show:
+
+- is a vehicle, or something on it such as its cooling, out of order these days, and until when
+- does a driver have to be back early, start late or stay away from somewhere, and until when
+- are there customers who must not share a vehicle, or who want one vehicle or a fixed place on
+  the route: name the ones the earlier plans hint at
+
+Do not ask these, and plan at once, when
+
+- the folder holds rules noted on an earlier day (section 6): go by them, and say that you did
+- the request is to change a plan already given out
+- you were told to go ahead without questions, or the form of the answer has a place for them: put
+  them there
+
+If the answer is that nothing comes to mind, go ahead, and say what you assumed. A pattern that you
+asked about and the answer passes over is not a rule: let it go, that day and after.
 
 If there are addresses but no travel times, say that they are needed. Addresses are customer data:
 do not send them to a map service without being told to. Straight-line estimates are only for a
@@ -74,3 +107,20 @@ notes. Work out the totals from the original travel table, not from the scaled n
 In the reply give the total, each vehicle's stops with arrival times and load, what you changed
 because of the notes, and what is still open. When a plan already given out is changed, list only
 what differs, and keep the rest as it was where that costs little.
+
+## 6. Write down what you were told
+
+A remark about one plan is usually a rule for every plan. Look for every other place that breaks
+it, and keep to it from then on.
+
+Add each rule that you learn from an answer or a remark to the file that holds the rules or notes,
+in the same turn as the plan. If there is none, add a short text file beside the orders, named for
+the dispatch rules in the dispatcher's language. The next day is often a new conversation, and it
+finds only what is in the folder.
+
+- Write it in the dispatcher's words, with the names, the numbers and the last day it holds, as a
+  date and not as "this week".
+- Leave out what is over by the next day, and private reasons, such as an illness.
+- Leave out what you only read from earlier plans and nobody confirmed.
+
+Say in the reply which rules you added, so that they can be corrected.
