@@ -1,0 +1,14 @@
+{
+  "title": {
+    "en": "Delivery routes",
+    "ko": "배차"
+  },
+  "about": {
+    "en": "Plans which vehicle takes which orders, in what order, and says what stands in the way when a day cannot be done.",
+    "ko": "어느 차가 어떤 주문을 어떤 순서로 돌지 정하고, 안 되는 날에는 무엇 때문인지 알려 줍니다."
+  },
+  "example": {
+    "en": "Plan tomorrow's deliveries from the order and vehicle files in this project, with as few km as possible.",
+    "ko": "이 프로젝트에 있는 주문과 차량 파일로 내일 배차를 짜 줘. 총 이동 거리가 짧을수록 좋아."
+  }
+}

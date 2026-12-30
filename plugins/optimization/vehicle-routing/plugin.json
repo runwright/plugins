@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "route-optimization",
+  "name": "vehicle-routing",
   "version": "0.1.0",
   "description": "Plan vehicle routes under capacity and time window constraints."
 }
