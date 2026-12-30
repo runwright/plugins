@@ -19,7 +19,10 @@ what form the answer takes, keep to that form exactly.
   whether a time window limits the start of a stop or its end.
 - Look for blank and impossible values with code, not by eye.
 
-If there are plans of earlier days, work out with code what they show and no file says:
+If the folder holds rules noted on an earlier day (section 6), they are what the dispatcher settled
+on. Go by them, and do not look for more in the earlier plans: a pattern they leave out is not a rule.
+
+Otherwise, if there are plans of earlier days, work out with code what they show and no file says:
 
 - which vehicle a customer always gets, and what only one vehicle ever takes
 - what always comes first or last on a route
@@ -54,7 +57,7 @@ while working: it may be the only one the dispatcher reads. Ask, with the names 
 
 Do not ask these, and plan at once, when
 
-- the folder holds rules noted on an earlier day (section 6): go by them, and say that you did
+- the folder holds rules noted on an earlier day: say that you went by them
 - the request is to change a plan already given out
 - you were told to go ahead without questions, or the form of the answer has a place for them: put
   them there
