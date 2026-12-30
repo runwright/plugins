@@ -1,6 +1,6 @@
 """Has Codex plan two days for a dispatcher who sees what is wrong only when shown a plan.
 
-    python3 converse.py unsaid-rules <new folder> [<skill folder>]
+    python3 converse.py <task> <new folder> [<skill folder>]
 
 Each reply comes from the task's rules and never from a model, so the same plan always gets the
 same reply. The dispatcher names two things at a time, and answers a question only when it touches
@@ -38,14 +38,14 @@ def reply(day, folder, said):
     if not wrong:
         return None
     questions = re.findall(r"[^.?!\n]*\?", said)
-    answers = [rule["why"] for rule in day["truth"]["rules"] if any(re.search(rule["asked"], line) for line in questions)]
+    answers = [rule["why"] for rule in dispatch.rules(day) if any(re.search(rule["asked"], line) for line in questions)]
     lines = answers + [text for text in wrong[:SEEN_AT_ONCE] if text not in answers]
     return "\n".join([*lines, "고쳐서 같은 파일에 다시 저장해 주세요."])
 
 
 def answer(day, said):
     """What the dispatcher writes back to questions that came without a plan."""
-    known = [rule["why"] for rule in day["truth"]["rules"] if re.search(rule["asked"], said)]
+    known = [rule["why"] for rule in dispatch.rules(day) if re.search(rule["asked"], said)]
     return "\n".join([*known, "그 밖에는 지금 떠오르는 게 없어요. 이대로 짜 주세요."])
 
 
