@@ -1,8 +1,8 @@
 # Runwright plugins
 
 Skills that teach a coding agent to plan work the way the person in charge of it does. They run in
-[Runwright](https://github.com/runwright/runwright), [pi](https://github.com/earendil-works/pi) and
-Codex.
+[pi](https://github.com/earendil-works/pi), Codex and Runwright, a desktop app for pi that is not public
+yet.
 
 | Plugin | What it does |
 | --- | --- |
@@ -112,3 +112,7 @@ A plugin is a folder `plugins/<field>/<name>/` with three things:
   language
 
 List it in `.agents/plugins/marketplace.json` as well, so that Codex finds it.
+
+## License
+
+[MIT](LICENSE)
