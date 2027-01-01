@@ -1,31 +1,9 @@
 {
   "plugins": [
     {
-      "name": "office-files",
-      "title": { "en": "Office files", "ko": "문서와 표" },
-      "about": { "en": "Reads, makes and changes Excel, Word, PowerPoint and PDF files. Some of it needs LibreOffice.", "ko": "엑셀, 워드, 파워포인트, PDF 파일을 읽고 만들고 고칩니다. 일부 기능에는 LibreOffice가 필요합니다." },
-      "example": { "en": "Turn the Excel file in this project into a one-page Word report.", "ko": "이 프로젝트에 있는 엑셀 파일을 한 쪽짜리 워드 보고서로 정리해 줘." },
-      "by": "Anthropic",
-      "repository": "anthropics/skills",
-      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
-      "license": "Apache-2.0",
-      "skills": ["skills/xlsx", "skills/docx", "skills/pptx", "skills/pdf"]
-    },
-    {
-      "name": "skill-creator",
-      "title": { "en": "Skill creator", "ko": "스킬 만들기" },
-      "about": { "en": "Asks what a skill is for, then writes it and improves it with you.", "ko": "어떤 일에 쓸 스킬인지 묻고, 스킬을 만들고 다듬습니다." },
-      "example": { "en": "Make a skill that tidies up meeting notes the way our team does.", "ko": "우리 팀 방식대로 회의록을 정리하는 스킬을 만들어 줘." },
-      "by": "Anthropic",
-      "repository": "anthropics/skills",
-      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
-      "license": "Apache-2.0",
-      "skills": ["skills/skill-creator"]
-    },
-    {
       "name": "humanizer",
       "title": { "en": "Humanizer", "ko": "영어 글 다듬기" },
-      "about": { "en": "Rewrites text that sounds like AI so that it reads as a person wrote it.", "ko": "AI가 쓴 듯한 영어 글을 사람이 쓴 것처럼 다듬습니다." },
+      "about": { "en": "Rewrites text that sounds like AI so that it reads as a person wrote it. Check that it still says what you meant.", "ko": "AI가 쓴 듯한 영어 글을 사람이 쓴 것처럼 다듬습니다. 내용이 바뀌지 않았는지 확인하세요." },
       "by": "blader",
       "repository": "blader/humanizer",
       "commit": "4440bf266fc1958ed52729e830c0c9139f6dbfc3",
